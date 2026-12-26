@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>GeoDome VPN — Добавить подписку</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; min-height: 100vh; min-height: 100svh; display: grid; place-items: center;
+      background: radial-gradient(ellipse at 70% 0, #3c230f, transparent 56%), #100e0d;
+      color: #faf6f0; font: 16px/1.5 system-ui, sans-serif }
+    main { padding: 28px 22px; width: min(100%, 430px) }
+    strong { letter-spacing: .12em; font-weight: 900 }
+    span { color: #ff9417 }
+    h1 { margin: 26px 0 8px; font-size: clamp(24px, 6vw, 32px); line-height: 1.2 }
+    p { margin: 0 0 24px; color: #d3c7ba }
+    a, button { display: block; width: 100%; padding: 14px; border-radius: 12px;
+      text-align: center; font: inherit; font-weight: 700; cursor: pointer }
+    a { background: #ff9417; color: #180e03; text-decoration: none }
+    button { color: inherit; margin-top: 12px; background: #211b16; border: 1px solid #69503b }
+    [hidden] { display: none }
+  </style>
+</head>
+<body>
+  <main>
+    <strong>GEODOME <span>VPN</span></strong>
+    <h1>Открой кабинет GeoDome</h1>
+    <p id="hint" role="status">В кабинете выбери приложение и нажми «Добавить».</p>
+    <a id="open" hidden></a>
+    <button id="copy" hidden>Скопировать ссылку</button>
+  </main>
+  <script>
+    (() => {
+      const params = new URLSearchParams(location.hash.slice(1));
+      history.replaceState(null, "", location.pathname);
+      const client = new Map([
+        ["happ", ["Happ", "happ://add/"]],
+        ["incy", ["Incy", "incy://add/"]],
+        ["v2raytun", ["v2RayTun", "v2raytun://import/"]]
+      ]).get(params.get("app"));
+      const sub = params.get("sub") || "";
+      if (!client || !/^https:\/\/(?:(?:ru[1245]\.)?mygeodome\.site|gdconnect\.site|geodome\.site)\/sub\/[A-Za-z0-9_-]{6,128}(?:\/json)?\/?$/.test(sub)) return;
+
+      const [name, prefix] = client;
+      const link = document.getElementById("open");
+      const copy = document.getElementById("copy");
+      const hint = document.getElementById("hint");
+      document.querySelector("h1").textContent = "Добавить в " + name;
+      hint.textContent = "Подтверди открытие приложения. Если запрос не появился, нажми кнопку ниже.";
+      link.textContent = "Открыть " + name;
+      link.href = prefix + sub;
+      link.hidden = copy.hidden = false;
+      copy.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(sub);
+          hint.textContent = "Ссылка скопирована. В " + name + " добавь подписку из буфера обмена.";
+        } catch {
+          hint.textContent = "Браузер запретил копирование. Скопируй ссылку под списком приложений в кабинете.";
+        }
+      };
+      link.click();
+    })();
+  </script>
+</body>
+</html>
